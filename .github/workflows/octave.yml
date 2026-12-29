@@ -1,0 +1,12 @@
+name: octave
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends octave octave-signal
+      - run: octave --no-gui --quiet --eval "run('tests/run_tests.m')"
+      - run: octave --no-gui --quiet demo_sans_micro.m

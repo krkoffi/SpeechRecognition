@@ -1,0 +1,5 @@
+# Enregistrements de voix : données personnelles, à ne pas publier
+donnees/
+*.wav
+modele.mat
+octave-workspace

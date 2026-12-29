@@ -1,52 +1,12 @@
-clear all
-close all
-X=[];
-S=[];
-%%%%%%%%%%%%%%%%%Personne 1 or word 1
-for i=1:10
-Fs=8000; 
-r = audiorecorder(Fs, 16, 1);
-buf=sprintf('Start person 1, voice %d',i)
-msgbox(buf) 
-record(r);     % speak into microphone...
-pause(2);
-stop(r);
-mySpeech = getaudiodata(r, 'int16'); % get data as int16 array
-param=ext_param(mySpeech,Fs)
-X=[X param];
-S=[S 0];
-pause(1)
+% SPEECH_KNN  Version d'origine du TP, réécrite pour Octave : 10 prises par personne au micro,
+% puis 5 tests reconnus par les 3 plus proches voisins.
+demarrer;
+dossier = fullfile(tempdir, 'speech_knn');
+enregistrer_corpus(dossier, {'personne1', 'personne2'}, 10);
+[X, y, noms] = charger_corpus(dossier);
+modele = entrainer_modele(X, y, 'knn', struct('k', 3));
+for i = 1:5
+  input('Nouveau test : Entrée puis parle ', 's');
+  c = predire(modele, extraire_param(enregistrer_micro(2, 8000), 8000));
+  fprintf('  → %s\n', noms{c});
 end
-
-
-%%%%%%%%%%%%%%%%Personne2 or word 2
-for i=1:10
-Fs=8000; 
-r = audiorecorder(Fs, 16, 1);
-buf=sprintf('Start person 2, voice %d',i)
-msgbox(buf) 
-record(r);     % speak into microphone...
-pause(2);
-stop(r);
-mySpeech = getaudiodata(r, 'int16'); % get data as int16 array
-param=ext_param(mySpeech,Fs);
-X=[X param];
-S=[S 1];
-pause(1);
-end
-
-
-%%%%%%%%%%%%%TEST
-for i=1:5
-Fs=8000; 
-r = audiorecorder(Fs, 16, 1);
-msgbox('Start a new test signal') 
-record(r);     % speak into microphone...
-pause(2);
-stop(r);
-mySpeech = getaudiodata(r, 'int16'); % get data as int16 array
-param=ext_param(mySpeech,Fs);
-result=knnclassify(param',X',S',3)
-pause
-end
-

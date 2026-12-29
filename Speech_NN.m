@@ -1,57 +1,12 @@
-clear all
-close all
-X=[];
-S=[];
-
-%%%%%%%%%%%%%%%%%Personne 1 or word 1
-for i=1:10
-Fs=8000; 
-r = audiorecorder(Fs, 16, 1);
-buf=sprintf('Start person 1, voice %d',i)
-msgbox(buf) 
-record(r);     % speak into microphone...
-pause(2);
-stop(r);
-mySpeech = getaudiodata(r, 'int16'); % get data as int16 array
-param=ext_param(mySpeech,Fs)
-X=[X param];
-S=[S 1];
-pause(1)
-end
-
-
-%%%%%%%%%%%%%%%%Personne2 or word 2
-for i=1:10
-
-Fs=8000; 
-r = audiorecorder(Fs, 16, 1);
-buf=sprintf('Start person 2, voice %d',i)
-msgbox(buf) 
-record(r);     % speak into microphone...
-pause(2);
-stop(r);
-mySpeech = getaudiodata(r, 'int16'); % get data as int16 array
-param=ext_param(mySpeech,Fs);
-X=[X param];
-S=[S -1];
-pause(1);
-end
-
-
-net=newff(minmax(X),[4 5 1],{'logsig','purelin','tansig'});
-net=train(net,X,S);
-
-
-%%%%%%%%%%%%%TEST
-for i=1:10
-Fs=8000; 
-r = audiorecorder(Fs, 16, 1);
-msgbox('Start a new test signal') 
-record(r);     % speak into microphone...
-pause(2);
-stop(r);
-mySpeech = getaudiodata(r, 'int16'); % get data as int16 array
-param=ext_param(mySpeech,Fs);
-res=sim(net,param)
-pause
+% SPEECH_NN  Version d'origine du TP, réécrite pour Octave : 10 prises par personne au micro,
+% puis 10 tests reconnus par un petit réseau de neurones.
+demarrer;
+dossier = fullfile(tempdir, 'speech_nn');
+enregistrer_corpus(dossier, {'personne1', 'personne2'}, 10);
+[X, y, noms] = charger_corpus(dossier);
+modele = entrainer_modele(X, y, 'mlp');
+for i = 1:10
+  input('Nouveau test : Entrée puis parle ', 's');
+  c = predire(modele, extraire_param(enregistrer_micro(2, 8000), 8000));
+  fprintf('  → %s\n', noms{c});
 end

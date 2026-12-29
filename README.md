@@ -60,3 +60,7 @@ octave --eval "run('tests/run_tests.m')"
 - `AUDIT.md` : ce qui a été corrigé et pourquoi.
 
 Les enregistrements de voix sont des données personnelles : `donnees/` et les fichiers `.wav` sont exclus du dépôt.
+
+## Licence
+
+Code sous licence MIT, voir `LICENSE`.
